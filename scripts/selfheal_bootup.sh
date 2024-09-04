@@ -20,6 +20,12 @@
 if [ -f /lib/rdk/utils.sh ];then
      . /lib/rdk/utils.sh
 fi
+
+if [ -f /etc/device.properties ]; then
+    source /etc/device.properties
+fi
+
+
 UPTIME=$(cut -d. -f1 /proc/uptime)
 
 if [ "$UPTIME" -lt 600 ]
@@ -27,7 +33,13 @@ then
     exit 0
 fi
 
-CM_INTERFACE="wan0"
+# RDKB-57087 , BCOMB-2484
+if [ "$WAN0_IS_DUMMY" = "true" ]; then
+    CM_INTERFACE="privbr"
+else
+    CM_INTERFACE="wan0"
+fi
+
 WAN_INTERFACE="erouter0"
 Check_CM_Ip=0
 Check_WAN_Ip=0

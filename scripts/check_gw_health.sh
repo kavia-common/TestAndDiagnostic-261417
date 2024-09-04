@@ -22,7 +22,6 @@ source /etc/log_timestamp.sh
 source /etc/utopia/service.d/log_env_var.sh
 source /etc/waninfo.sh
 
-CM_INTERFACE="wan0"
 WAN_INTERFACE=$(getWanInterfaceName)
 
 #bit mask for corresponding functionality

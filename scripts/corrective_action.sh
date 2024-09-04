@@ -50,10 +50,16 @@ UTOPIA_PATH="/etc/utopia/service.d"
 RDKLOGGER_PATH="/rdklogger"
 VERSION_FILE="/version.txt"
 
+if [ "$WAN0_IS_DUMMY" = "true" ]; then
+    CM_IF="privbr"
+else
+    CM_IF="wan0"
+fi
+
 case $SELFHEAL_TYPE in
     "BASE")
         source $UTOPIA_PATH/log_env_var.sh
-        CM_INTERFACE=wan0
+        CM_INTERFACE=$CM_IF
 
         if [ "$MODEL_NUM" = "DPC3941" ]; then
             ADVSEC_PATH="/tmp/cujo_dnld/usr/ccsp/advsec/advsec.sh"
@@ -67,7 +73,7 @@ case $SELFHEAL_TYPE in
     ;;
     "TCCBR")
         source $UTOPIA_PATH/log_env_var.sh
-        CM_INTERFACE=wan0
+        CM_INTERFACE=$CM_IF
     ;;
     "SYSTEMD")
         ADVSEC_PATH="/usr/ccsp/advsec/advsec.sh"
@@ -80,7 +86,7 @@ case $SELFHEAL_TYPE in
         if [ "$BOX_TYPE" = "VNTXER5" ] || [ "$BOX_TYPE" = "SCER11BEL" ]; then
             WAN_INTERFACE=erouter0
         else
-            WAN_INTERFACE=wan0
+            WAN_INTERFACE=$CM_IF
 	fi
     ;;
 esac
@@ -168,7 +174,7 @@ getCMMac()
                 if [ "$WAN_TYPE" = "EPON" ]; then
                     CMMac=$(ifconfig erouter0 | grep "HWaddr" | cut -d" " -f7)
                 else
-                    CMMac=$(ifconfig wan0 | grep "HWaddr" | cut -d" " -f11)
+                    CMMac=$(ifconfig $CM_IF | grep "HWaddr" | cut -d" " -f11)
                 fi
             fi
         ;;
