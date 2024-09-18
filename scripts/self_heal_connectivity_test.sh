@@ -345,6 +345,11 @@ runPingTest()
 	        if [ "$BOX_TYPE" != "WNXL11BWL" ]
 		then
 	    	last_erouter_mode=$(sysevent get last_erouter_mode)
+                if [ "$last_erouter_mode" == "" ]
+		then
+		    echo_t "RDKB_SELFHEAL : erouter mode is null, fetch from syscfg."
+		    last_erouter_mode=$(syscfg get last_erouter_mode)
+		fi
                 if [ "$IPv6_Gateway_addr" == "" ] && [ "$IPv6_Gateway_addr_global" == "" ] && [ "$last_erouter_mode" -gt 1 ]
 
               	then
