@@ -6415,6 +6415,8 @@ RDK_SpeedTest_GetParamUlongValue
         ULONG*                      pUlong
     )
 {
+/*Need to add _SCER11BEL_PRODUCT_REQ_ only if we see log flooding in TDMlog.txt.0, like  RDKB-50881 */
+
 #if !defined(_SR213_PRODUCT_REQ_) && !defined (_WNXL11BWL_PRODUCT_REQ_)//SHARMAN-1777 and LTE-2347
     char TO_buf[4]={0};
     /* check the parameter name and return the corresponding value */

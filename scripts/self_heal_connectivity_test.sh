@@ -28,6 +28,8 @@ exec 3>&1 4>&2 >>$SELFHEALFILE 2>&1
 WAN_INTERFACE=$(getWanInterfaceName)
 WAN_INTERFACE_IPV4=$(getWanInterfaceName)
 
+UseLANIFIPV6=`sysevent get LANIPv6GUASupport`
+
 calcRandom=1
 ping4_server_num=0
 ping6_server_num=0
@@ -228,12 +230,12 @@ runPingTest()
     	   fi
 	fi	
 	fi #LTE-133 ping to ipv6 not needed for xle.
-    if [ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] ||  [ "$BOX_TYPE" = "SR213" ]
+    if [ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] ||  [ "$BOX_TYPE" = "SR213" ] || [ "$UseLANIFIPV6" == "true" ]
     then
         IPv6_Gateway_addr=`ip -6 neigh show | grep $WAN_INTERFACE | grep lladdr |cut -f1 -d ' '`
     fi
 
-	if [ "$IPv4_Gateway_addr" != "" ] && [ "$BOX_TYPE" != "HUB4" ] && [ "$BOX_TYPE" != "SR300" ] && [ "$BOX_TYPE" != "SE501" ] && [ "$BOX_TYPE" != "SR213" ] && [ "$MAPT_CONFIG" != "set" ]
+	if [ "$IPv4_Gateway_addr" != "" ] && [ "$BOX_TYPE" != "HUB4" ] && [ "$BOX_TYPE" != "SR300" ] && [ "$BOX_TYPE" != "SE501" ] && [ "$BOX_TYPE" != "SR213" ] && [ "$MAPT_CONFIG" != "set" ] && [ "$UseLANIFIPV6" != "true" ]
 	then
 		PING_OUTPUT=`ping -I $WAN_INTERFACE -c $PINGCOUNT -w $RESWAITTIME -s $PING_PACKET_SIZE $IPv4_Gateway_addr`
 		CHECK_PACKET_RECEIVED=`echo $PING_OUTPUT | grep "packet loss" | cut -d"%" -f1 | awk '{print $NF}'`
@@ -256,7 +258,7 @@ runPingTest()
 	fi
 
     # For HUB4/SR300/SE501/SR213, Using IPOE Health Check Status
-    if [ "$IPv4_Gateway_addr" != "" ] && ([ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] || [ "$BOX_TYPE" = "SR213" ])
+    if [ "$IPv4_Gateway_addr" != "" ] && ([ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] || [ "$BOX_TYPE" = "SR213" ] || [ "$UseLANIFIPV6" == "true" ])
     then
         IPOE_HEALTH_CHECK_STATUS_IPV4=`sysevent get ipoe_health_check_ipv4_status`
         if [ "$IPOE_HEALTH_CHECK_STATUS_IPV4" = "success" ]
@@ -270,7 +272,7 @@ runPingTest()
     	#LTE-1335 ping to ipv6 not needed for xle.
 	if [ "$BOX_TYPE" != "WNXL11BWL" ]
 	then
-	if [ "$IPv6_Gateway_addr" != "" ] && [ "$BOX_TYPE" != "HUB4" ] && [ "$BOX_TYPE" != "SR300" ] && [ "$BOX_TYPE" != "SE501" ] && [ "$BOX_TYPE" != "SR213" ]
+	if [ "$IPv6_Gateway_addr" != "" ] && [ "$BOX_TYPE" != "HUB4" ] && [ "$BOX_TYPE" != "SR300" ] && [ "$BOX_TYPE" != "SE501" ] && [ "$BOX_TYPE" != "SR213" ] && [ "$UseLANIFIPV6" != "true" ]
 	then
 		for IPv6_Gateway_addr in $IPv6_Gateway_addr
 		do
@@ -297,7 +299,7 @@ runPingTest()
 		done
 	fi
 
-	if [ "$ping6_failed" -eq 1 ] && [ "$IPv6_Gateway_addr_global" != "" ] && [ "$BOX_TYPE" != "HUB4" ] &&  [ "$BOX_TYPE" != "SR300" ] && [ "$BOX_TYPE" != "SE501" ] && [ "$BOX_TYPE" != "SR213" ]
+	if [ "$ping6_failed" -eq 1 ] && [ "$IPv6_Gateway_addr_global" != "" ] && [ "$BOX_TYPE" != "HUB4" ] &&  [ "$BOX_TYPE" != "SR300" ] && [ "$BOX_TYPE" != "SE501" ] && [ "$BOX_TYPE" != "SR213" ] && [ "$UseLANIFIPV6" != "true" ]
 	then
 		PING_OUTPUT=`ping6 -I $WAN_INTERFACE -c $PINGCOUNT -w $RESWAITTIME -s $PING_PACKET_SIZE $IPv6_Gateway_addr_global`
 		CHECK_PACKET_RECEIVED=`echo $PING_OUTPUT | grep "packet loss" | cut -d"%" -f1 | awk '{print $NF}'`
@@ -320,7 +322,7 @@ runPingTest()
 	fi
 	fi #LTE-1335 Ping to ipv6 not needed for xle.
     # For HUB4/SR300/SE501/SR213, Using IPOE Health Check Status
-    if [ "$IPv6_Gateway_addr" != "" ] && ([ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] || [ "$BOX_TYPE" = "SR213" ])
+    if [ "$IPv6_Gateway_addr" != "" ] && ([ "$BOX_TYPE" = "HUB4" ] || [ "$BOX_TYPE" = "SR300" ] || [ "$BOX_TYPE" = "SE501" ] || [ "$BOX_TYPE" = "SR213" ] || [ "$UseLANIFIPV6" == "true" ])
     then
         IPOE_HEALTH_CHECK_STATUS_IPV6=`sysevent get ipoe_health_check_ipv6_status`
         if [ "$IPOE_HEALTH_CHECK_STATUS_IPV6" = "success" ]
