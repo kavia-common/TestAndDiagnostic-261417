@@ -31,6 +31,7 @@
 #ifdef CORE_NET_LIB
 #include <libnet.h>
 #endif
+#include "xle_reliability_monitoring.h"
 
 struct xle_attributes
 {
@@ -59,8 +60,8 @@ struct xle_attributes
 struct xle_attributes xle_params;
 static char default_wan_ifname[50];
 static char current_wan_ifname[50];
-static int            sysevent_fd = -1;
-static token_t        sysevent_token;
+int            sysevent_fd = -1;
+token_t        sysevent_token;
 int retPsmGet = CCSP_SUCCESS;
 char mesh_interface_name[BUFLEN_128] = {0};
 char comp_status_cmd[BUFLEN_256] = {0};
@@ -78,15 +79,6 @@ static void*    bus_handle = NULL;
 #define CELLULAR_DBUS_PATH  "/com/cisco/spvtg/ccsp/cellularmanager" 
 
 FILE* logFp = NULL;
-
-#define  xle_log( msg ...){ \
-                ANSC_UNIVERSAL_TIME ut; \
-                AnscGetLocalTime(&ut); \
-                if ( logFp != NULL){ \
-                fprintf(logFp, "%.2d%.2d%.2d-%.2d:%.2d:%.2d ", ut.Year,ut.Month,ut.DayOfMonth,ut.Hour,ut.Minute,ut.Second); \
-                fprintf(logFp, msg);} \
-}
-
 
 void check_lte_provisioned(char* lte_wan,char* lte_backup_enable, char* lte_interface_enable, char* ipaddr_family)
 {
@@ -462,12 +454,59 @@ int Get_Device_Mode()
 
 }
 
+int xle_reliability_monitoring()
+{
+    char MeshBackHaulIfname[128] = {0};
+    char RDKConnectionInterface[128] = {0};
+    int rc = 0;
+
+    xle_log("[xle_self_heal] %s Entry \n", __FUNCTION__);
+
+    if (access(NTP_SYNC_FILE, F_OK) != 0) {
+        xle_log("[xle_self_heal] NTP sync file not found...\n");
+        if (access(NTP_STARTED_ONCE_GW_TIMESYNC , F_OK) != 0) {
+           xle_log("[xle_self_heal] %s file also not found. calling ntpd_selfheal_sync_primary \n", NTP_STARTED_ONCE_GW_TIMESYNC );
+           ntpd_selfheal_sync_primary();
+        } else {
+           xle_log("[xle_self_heal] ntp sync from primary GW is not success \n" );
+           xle_log("[xle_self_heal] ntpd restart again without sync from XB \n" );
+           sysevent_set(sysevent_fd, sysevent_token, "ntpd-syncTimeFromPrimary", "", 0);
+           sysevent_set(sysevent_fd, sysevent_token, "ntpd-restart", "", 0);
+        }
+    } else {
+        xle_log("[xle_self_heal] NTP sync file found. No action needed.\n");
+    }
+
+    //checking & correcting the interface only when Device is in Extender mode
+    xle_log("[xle_self_heal] RBUS Get for Device.X_RDK_Connection.Interface and Device.X_RDK_MeshAgent.MeshBackHaul.Ifname values\n");
+    rc = rbus_getStringValue(MeshBackHaulIfname, "Device.X_RDK_MeshAgent.MeshBackHaul.Ifname");
+    rc |= rbus_getStringValue(RDKConnectionInterface, "Device.X_RDK_Connection.Interface");
+    if (rc != 0) {
+        xle_log("[xle_self_heal] RBUS ERROR on getting Device.X_RDK_Connection.Interface or Device.X_RDK_MeshAgent.MeshBackHaul.Ifname values\n");
+        return 0;
+    }
+    if (strncmp(MeshBackHaulIfname, RDKConnectionInterface, sizeof(MeshBackHaulIfname)-1) != 0) {
+        xle_log("[xle_self_heal] Device.X_RDK_Connection.Interfacee is not same with Device.X_RDK_MeshAgent.MeshBackHaul.Ifname in Ext mode \n");
+        if(rbus_setStringValue(MeshBackHaulIfname, "Device.X_RDK_Connection.Interface") == 0) {
+            xle_log("[xle_self_heal] Device.X_RDK_Connection.Interfacee Set to %s and restarting IDM service ...\n", MeshBackHaulIfname);
+            system("systemctl restart RdkInterDeviceManager.service &");
+	 } else {
+            xle_log("[xle_self_heal] Device.X_RDK_Connection.Interfacee Set RBUS ERROR \n");
+	 }
+     }
+
+     return 0;
+}
+
+
 #ifdef UNIT_TEST_DOCKER_SUPPORT
 int xle_selfheal_main(int argc, char *argv[])
 #else
 int main(int argc,char *argv[])
 #endif
 {
+
+    char CurrentActiveInterface[128] = {0};
     if(argc<2){
         xle_log("Syntax: error - no of arguments\n");
 #ifndef UNIT_TEST_DOCKER_SUPPORT
@@ -479,6 +518,20 @@ int main(int argc,char *argv[])
     logFp = fopen("/rdklogs/logs/SelfHeal.txt.0","a+") ;
     xle_params.devicemode = atoi( argv[1]);
     PopulateParameters();
+    xle_selfheal_rbus_init();
+
+    //check the device is in extender mode and take care timesync
+    if(Get_Device_Mode()) {
+        // Calling the xle_monitoring api
+        xle_reliability_monitoring();
+    }
+    if(rbus_getStringValue(CurrentActiveInterface, "Device.X_RDK_WanManager.CurrentActiveInterface") == 0) {
+        if(strncmp(CurrentActiveInterface, current_wan_ifname , sizeof(current_wan_ifname)-1) != 0) {
+            xle_log("[xle_self_heal] WanManager CurrentActiveInterface %s is not matching with current_wan_ifname %s \n", CurrentActiveInterface,current_wan_ifname);
+        }
+    } else
+        xle_log("[xle_self_heal] RBUS Get ERROR for Device.X_RDK_WanManager.CurrentActiveInterface");
+
     if( xle_params.devicemode == Get_Device_Mode())
     {
         xle_log("[xle_self_heal] Device modes are same, printing the details\n");

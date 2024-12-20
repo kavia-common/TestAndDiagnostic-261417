@@ -20,8 +20,8 @@
 bin_PROGRAMS = xle_selfheal
 
 xle_selfheal_CPPFLAGS = -I$(top_srcdir)/source -I$(top_srcdir)/source/xle_selfheal
-xle_selfheal_SOURCES = xle_selfheal_util.c
-xle_selfheal_LDFLAGS = -lccsp_common -lsyscfg -lsysevent
+xle_selfheal_SOURCES = xle_selfheal_util.c xle_reliability_monitoring.c
+xle_selfheal_LDFLAGS = -lccsp_common -lsyscfg -lsysevent -lrbus
 
 if CORE_NET_LIB_FEATURE_SUPPORT
 xle_selfheal_LDFLAGS += -lnet
