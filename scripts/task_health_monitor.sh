@@ -2408,6 +2408,52 @@ if [ "$SYSEVENT_PID" = "" ]; then
 fi
 
 
+# If syseventd is in bad state, then reboot the device in Maintenance window
+SYSEVENT_PING_CHECK="/tmp/sysevent_ping_check"
+ping_value=$(sysevent ping)
+Last_reboot_reason="`syscfg get X_RDKCENTRAL-COM_LastRebootReason`"
+rebootCounter="`syscfg get X_RDKCENTRAL-COM_LastRebootCounter`"
+if [ "$ping_value" != "SUCCESS" ] && [ "$SYSEVENT_PID" != "" ];then 
+    echo_t "[RDKB_PROCESS_ERROR] : syseventd pid is $SYSEVENT_PID But Ping to syseventd failed..."
+
+    if [ ! -f "$SYSEVENT_PING_CHECK" ]; then
+        echo "0" > $SYSEVENT_PING_CHECK
+    fi
+
+    count="`cat $SYSEVENT_PING_CHECK`"
+    if [[ $count -lt 3 ]]; then
+        sysevent debug 0xFEECFEEC
+        sysevent debug 0xFEEDFEED
+        cp /var/log/syseventd.err /var/log/syseventd.out /rdklogs/logs
+        count=$((count + 1))
+        echo "$count" > $SYSEVENT_PING_CHECK
+    fi
+
+    # If sysevent ping didn't succeed for last 3 times, then reboot the device in Maintenance window
+    #if rebootCounter is already 1 then skip the below block
+    if [[ $count -ge 3 ]] && ( [ "$Last_reboot_reason" != "Syseventd_BadState" ] || [ "$rebootCounter" != "1" ] ); then
+        echo_t "[RDKB_PROCESS_CRASHED] : syseventd is in bad state, need to reboot the device in maintanance window."
+        t2CountNotify "SYS_ERROR_syseventdBadState"
+        echo_t "Setting Last reboot reason"
+        syscfg set X_RDKCENTRAL-COM_LastRebootReason "Syseventd_BadState"
+        syscfg set X_RDKCENTRAL-COM_LastRebootCounter "1"
+        rebootDeviceNeeded=1
+    fi
+else
+    if [ -f "$SYSEVENT_PING_CHECK" ]
+    then
+        rm -rf $SYSEVENT_PING_CHECK
+        #revoke the lastreboot reason and counter if it set by Syseventd_BadState
+        if [ "$Last_reboot_reason" = "Syseventd_BadState" ] && [ "$rebootCounter" = "1" ]
+        then
+            echo_t "[RDKB_PROCESS_INFO] : Revoking the LastRebootReason from Syseventd_BadState as syseventd is operational now"
+            syscfg set X_RDKCENTRAL-COM_LastRebootReason ""
+            syscfg set X_RDKCENTRAL-COM_LastRebootCounter "0"
+            rebootDeviceNeeded=0
+        fi
+    fi
+fi
+
 case $SELFHEAL_TYPE in
     "BASE")
         # Checking snmp master PID
