@@ -933,10 +933,9 @@ dumpLogs()
     ifconfig -a  >> /rdklogs/logs/dbg_wan_ip_missing.txt
 }
 
-
+UseLANIFIPV6=`sysevent get LANIPv6GUASupport`
 eth_wan_enabled=$(syscfg get eth_wan_enabled)
-
-if [ "$eth_wan_enabled" = "true" ];then
+if [ "$eth_wan_enabled" = "true" ] && [ "$UseLANIFIPV6" != "true" ];then
     
     LinkStatus=$(dmcli eRT getv Device.X_RDKCENTRAL-COM_EthernetWAN.LinkStatus  | grep "value" | cut -f3 -d":" | cut -f2 -d" ")
 

@@ -603,7 +603,8 @@ self_heal_interfaces()
         rebootNeeded RM "" $reason $rebootCount
     fi
 
-    if [ "$ETHWAN_ENABLED" = "true" ] ; then
+    UseLANIFIPV6=`sysevent get LANIPv6GUASupport`
+    if [ "$ETHWAN_ENABLED" = "true" ] && [ "$UseLANIFIPV6" != "true" ] ; then
         # Do Not interfere with Auto WAN Hunting for first 15 Minutes of Uptime
         if [ "$SYSCFG_SEL_WANMODE" != "$WAN_AUTO_SEL_MODE" ] || [ $BOOTUP_TIME_SEC -gt 900 ] ; then
            check_if_wan_hasip=$(ip address show "$WAN_INTERFACE" | grep "inet" | grep "scope global")
