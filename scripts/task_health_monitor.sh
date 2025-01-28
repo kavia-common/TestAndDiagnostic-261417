@@ -331,12 +331,6 @@ self_heal_t2() {
     # Check if telemetry2_0 is hung
     t2Pid=`pidof telemetry2_0`
     if [ ! -z "$t2Pid" ]; then
-        # Check if last dcm config fetch is complete and telemetry2_0 is not reporting
-        if [ -f /tmp/.t2ConfigReady ] && [ ! -f /tmp/t2DcmComplete ]; then 
-            echo_t "[RDKB_SELFHEAL] : telemetry2_0 is not able to re-fetch DCM config. Set restart flag for telemetry2_0."
-            restartNeeded=1
-        fi
-
         # Check if telemetry2_0 is hung - Below logic is based on the assumption that operations continues with 15 minute interval legacy profile  
         # Compare the last updated time of telemetry2_0 log file with current time
         # If the difference is more than 15 minutes, then telemetry2_0 could be potentially in hung state
