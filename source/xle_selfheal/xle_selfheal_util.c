@@ -149,6 +149,40 @@ void GetInterfaceStatus( char* InterfaceStatus, char* comp_status_cmd, int size 
   }
 }
 
+int is_cellular_interface_exist(void)
+{
+    memset(comp_status_cmd, 0, sizeof(comp_status_cmd));
+    sprintf(comp_status_cmd,"ifconfig wwan0");
+    memset(InterfaceStatus, 0, sizeof(InterfaceStatus));
+    GetInterfaceStatus( InterfaceStatus, comp_status_cmd, sizeof(comp_status_cmd) );
+    if ( InterfaceStatus[0] != '\0' )
+    {
+        xle_log("[xle_self_heal] wwan0 exists\n");
+        return 1;
+    }
+    else
+    {
+        xle_log("[xle_self_heal] wwan0 does not exist\n");
+        return 0;
+    }
+}
+void check_cellular_interface(void)
+{
+    int count = 1;
+    while(is_cellular_interface_exist() == 0)
+    {
+        xle_log("[xle_self_heal] wwan0 is not detected : Count %d\n" ,count);
+        if(count >= 3)
+        {
+            xle_log("[xle_self_heal] Rebooting in next selfheal cycle because wwan0 not available\n");
+            sysevent_set(sysevent_fd, sysevent_token, "LTE_DOWN", "1", 0);
+            break;
+        }
+        count++;
+        xle_log("[xle_self_heal] sleeping 120 sec\n");
+        sleep(120);
+    }
+}
 void PopulateParameters()
 {
     char mesh_status[128] = {0};
@@ -170,6 +204,7 @@ void PopulateParameters()
     {        strncpy(mesh_interface_name,paramValue,sizeof(mesh_interface_name)-1);
         ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(paramValue);
     }
+    check_cellular_interface();
     check_lte_provisioned(lte_wan_status, lte_backup_enable, lte_interface_enable, ipaddr_family);
     if(( 0 == strncmp( lte_wan_status, "CONNECTED", 9 )) && ( 0 == strncmp( lte_backup_enable, "true", 4 )))
     {
