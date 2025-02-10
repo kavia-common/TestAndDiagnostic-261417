@@ -537,11 +537,13 @@ self_heal_interfaces()
                 fi
 
                 # Checking whether brlan1 interface is created properly
-
+                XHSEnabled=$(sysevent get HomeSecuritySupport)
                 l3netRestart=$(sysevent get l3net_selfheal)
                 echo_t "[RDKB_AGG_SELFHEAL] : Value of l3net_selfheal : $l3netRestart"
                 if [ "$MODEL_NUM" = "CVA601ZCOM" ]; then
                     : #Do nothing for XD4
+                elif [ "$MODEL_NUM" = "SCER11BEL" ] && [ "$XHSEnabled" == "false" ]; then
+                    : # Do nothing for XER10 and if HomeSecuritysupport disabled"
                 elif [ "$l3netRestart" != "done" ]; then
 
                     check_if_brlan1_created=$(ifconfig | grep "brlan1")

@@ -2642,12 +2642,13 @@ case $SELFHEAL_TYPE in
                 rm -rf /tmp/.router_reboot
             fi
             # Checking whether brlan1 interface is created properly
-
             l3netRestart=$(sysevent get l3net_selfheal)
             echo_t "[RDKB_SELFHEAL] : Value of l3net_selfheal : $l3netRestart"
 
             if [ "$MODEL_NUM" = "CVA601ZCOM" ]; then
                 : #Do nothing for XD4
+            elif [ "$MODEL_NUM" = "SCER11BEL" ] && [ "$HomeSecuritySupport" == "false" ]; then
+                : #Do  nothing for XER10 and if HomeSecurity Feature disabled.
             elif [ "$l3netRestart" != "done" ]; then
 
                 check_if_brlan1_created=$(ifconfig | grep "brlan1")
