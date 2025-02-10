@@ -44,6 +44,8 @@ PsmMock * g_psmMock = NULL;
 PcapMock * g_pcapMock = NULL;
 ResolvMock* g_resolvMock = NULL;
 FileIOMock * g_fileIOMock = NULL;
+LibnetMock * g_libnetMock = NULL;
+MessageBusMock * g_messagebusMock = NULL;
 
 ANSC_HANDLE bus_handle = NULL;
 char g_SubSysPrefix_Irep[32] = {0};

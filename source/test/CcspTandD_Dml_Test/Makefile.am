@@ -44,6 +44,8 @@ CcspTandD_Dml_Test_gtest_bin_CPPFLAGS = -I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)
                                   -I$(top_srcdir)/source/diagnostic/BbhmDiagIpPing \
                                   -I$(top_srcdir)/source/dmltad \
                                   -I$(top_srcdir)/source/TandDSsp \
+                                  -I$(top_srcdir)/source/xle_selfheal \
+                                  -DCORE_NET_LIB \
                                   -DUNIT_TEST_DOCKER_SUPPORT 
 CcspTandD_Dml_Test_gtest_bin_SOURCES = CcspTandD_IP_DmlTest.cpp \
                                   CcspTandD_DNS_DmlTest.cpp  \
@@ -54,6 +56,7 @@ CcspTandD_Dml_Test_gtest_bin_SOURCES = CcspTandD_IP_DmlTest.cpp \
                                   CcspTandD_PowerMGT_DmlTest.cpp \
                                   CcspTandD_Thermal_DmlTest.cpp \
                                   CcspTandD_HWST_DmlTest.cpp \
+                                  CcspTandD_XLE_SelfHeal.cpp \
                                   gtest_main.cpp \
                                   $(top_builddir)/source/dmltad/cosa_diagnostic_apis_priv.c \
                                   $(top_builddir)/source/dmltad/cosa_apis_util.c \
@@ -81,7 +84,8 @@ CcspTandD_Dml_Test_gtest_bin_SOURCES = CcspTandD_IP_DmlTest.cpp \
                                   $(top_builddir)/source/dmltad/cosa_wanconnectivity_rbus_handler_apis.c \
                                   $(top_builddir)/source/dmltad/cosa_wanconnectivity_rbus_apis.c \
                                   $(top_builddir)/source/dmltad/cosa_wanconnectivity_operations.c \
-                                  $(top_builddir)/source/dmltad/cosa_wanconnectivity_apis.c 
+                                  $(top_builddir)/source/dmltad/cosa_wanconnectivity_apis.c \
+                                  $(top_builddir)/source/xle_selfheal/xle_selfheal_util.c
 CcspTandD_Dml_Test_gtest_bin_LDADD = $(HOME)/usr/local/lib/libmock_ccsp_common.la \
                                   $(HOME)/usr/local/lib/libmock_rbus.la \
                                   $(HOME)/usr/local/lib/libmock_rdklogger.la \
@@ -96,7 +100,8 @@ CcspTandD_Dml_Test_gtest_bin_LDADD = $(HOME)/usr/local/lib/libmock_ccsp_common.l
                                   $(HOME)/usr/local/lib/libmock_pcap.la \
                                   $(HOME)/usr/local/lib/libmock_resolv.la \
                                   $(HOME)/usr/local/lib/libmock_psm.la \
-                                  $(HOME)/usr/local/lib/libmock_file_io.la
+                                  $(HOME)/usr/local/lib/libmock_file_io.la \
+                                  $(HOME)/usr/local/lib/libmock_libnet.la
 CcspTandD_Dml_Test_gtest_bin_LDFLAGS = -lgtest -lgmock -lgcov -lpthread
 
 AM_CFLAGS += -fprofile-arcs -ftest-coverage

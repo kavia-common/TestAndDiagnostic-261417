@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include <experimental/filesystem>
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 #include <mocks/mock_syscfg.h>
@@ -48,6 +49,8 @@
 #include <mocks/mock_pcap.h>
 #include <mocks/mock_psm.h>
 #include <mocks/mock_file_io.h>
+#include <mocks/mock_libnet.h>
+#include <mocks/mock_messagebus.h>
 
 #define SPEEDTEST_ARG_SIZE 4096
 #define SPEEDTEST_AUTH_SIZE 4096
@@ -217,6 +220,9 @@ Fan_GetEntry
         ULONG                       nIndex,
         ULONG*                      pInsNumber
     );
+
+void PopulateParameters();
+void check_lte_provisioned(char* lte_wan,char* lte_backup_enable, char* lte_interface_enable, char* ipaddr_family);
 }
 
 #define atomic_int volatile int
@@ -261,13 +267,14 @@ struct _rbusValue
 };
 
 using namespace std;
-using std::filesystem::exists;
-
+using namespace testing;
 using ::testing::_;
 using ::testing::Return;
+using ::testing::SetArgPointee;
 using ::testing::StrEq;
 using ::testing::HasSubstr;
-using ::testing::SetArgPointee;
+using ::testing::SetArrayArgument;
+using std::experimental::filesystem::exists;
 using ::testing::DoAll;
 
 extern SyscfgMock *g_syscfgMock;
@@ -295,3 +302,5 @@ extern PsmMock * g_psmMock;
 extern PcapMock * g_pcapMock;
 extern ResolvMock* g_resolvMock;
 extern FileIOMock * g_fileIOMock;
+extern LibnetMock * g_libnetMock;
+extern MessageBusMock * g_messagebusMock;

@@ -28,7 +28,9 @@
 #include <ccsp_base_api.h>
 #include "ccsp_memory.h"
 #include <syscfg/syscfg.h>
-
+#ifdef CORE_NET_LIB
+#include <libnet.h>
+#endif
 
 struct xle_attributes
 {
@@ -202,10 +204,20 @@ void PopulateParameters()
     check_lte_provisioned(lte_wan_status, lte_backup_enable, lte_interface_enable, ipaddr_family);
     if(( 0 == strncmp( lte_wan_status, "CONNECTED", 9 )) && ( 0 == strncmp( lte_backup_enable, "true", 4 )))
     {
+#ifdef CORE_NET_LIB
+        int status;
+        libnet_status result;
+        result = interface_status(current_wan_ifname, &status);
+        if (result == CNL_STATUS_SUCCESS) {
+             xle_log(" interface_status successfully retrieved\n");
+        }
+        if ( status == 1 )
+#else
         sprintf(comp_status_cmd,"ifconfig %s | grep UP",current_wan_ifname);
         memset(InterfaceStatus, 0, sizeof(InterfaceStatus));
         GetInterfaceStatus( InterfaceStatus, comp_status_cmd, sizeof(comp_status_cmd) );
         if ( InterfaceStatus[0] != '\0' )
+#endif
         {
             xle_params.is_lte_wan_up = 1;
         }
@@ -260,12 +272,23 @@ void PopulateParameters()
             }
             
            strcpy(xle_params.mesh_wan_status,  mesh_status);
+#ifdef CORE_NET_LIB
+            libnet_status result_ipv6;
+            char ipv6_addr[INET6_ADDRSTRLEN] = {0};
 
+            result_ipv6 = get_ipv6_address(default_wan_ifname, ipv6_addr, sizeof(ipv6_addr));
+            if (result_ipv6 == CNL_STATUS_SUCCESS) {
+                 xle_log(" get_ipv6_address api successfully returned\n");
+                 xle_log("IPv6 address: %s\n", ipv6_addr);
+            }
+            if( ipv6_addr[0] != '\0' )
+#else
             memset(comp_status_cmd, 0, sizeof(comp_status_cmd));
             sprintf(comp_status_cmd,"ifconfig %s | grep inet6 | grep \"Scope:Global\"",default_wan_ifname);
             memset(InterfaceStatus, 0, sizeof(InterfaceStatus));
             GetInterfaceStatus( InterfaceStatus, comp_status_cmd, sizeof(comp_status_cmd) );
             if ( InterfaceStatus[0] != '\0' )
+#endif
             {
                 xle_params.is_ipv6present = 1;
             }
@@ -273,11 +296,17 @@ void PopulateParameters()
             {
                 xle_params.is_ipv6present = 0;
             }
+#ifdef CORE_NET_LIB
+            char *ip_address = interface_get_ip(default_wan_ifname);
+            xle_log("IPv4 address: %s\n", ip_address);
+            if( ip_address )
+#else
             memset(comp_status_cmd, 0, sizeof(comp_status_cmd));
             sprintf(comp_status_cmd,"ifconfig %s | grep \"inet\" | grep -v \"inet6\"",default_wan_ifname);
             memset(InterfaceStatus, 0, sizeof(InterfaceStatus));
             GetInterfaceStatus( InterfaceStatus, comp_status_cmd, sizeof(comp_status_cmd) );
             if ( InterfaceStatus[0] != '\0' )
+#endif
             {
                 xle_params.is_ipv4present = 1;
             }
@@ -432,11 +461,20 @@ int Get_Device_Mode()
     return deviceMode;
 
 }
+
+#ifdef UNIT_TEST_DOCKER_SUPPORT
+int xle_selfheal_main(int argc, char *argv[])
+#else
 int main(int argc,char *argv[])
+#endif
 {
     if(argc<2){
         xle_log("Syntax: error - no of arguments\n");
+#ifndef UNIT_TEST_DOCKER_SUPPORT
         exit(1);
+#else
+        return 1;
+#endif
     }
     logFp = fopen("/rdklogs/logs/SelfHeal.txt.0","a+") ;
     xle_params.devicemode = atoi( argv[1]);
