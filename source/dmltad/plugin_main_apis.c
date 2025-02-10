@@ -103,6 +103,10 @@
 #include "cosa_selfheal_apis.h"
 #include "cosa_wanconnectivity_apis.h"
 
+#ifdef WAREHOUSE_DIAGNOSTICS
+#include "cosa_warehousediag_apis.h"
+#endif
+
 PCOSA_DIAG_PLUGIN_INFO             g_pCosaDiagPluginInfo;
 COSAGetParamValueStringProc        g_GetParamValueString;
 COSAGetParamValueUlongProc         g_GetParamValueUlong;
@@ -214,6 +218,11 @@ CosaBackEndManagerInitialize
     {
         CcspTraceError(("Wan connectivity check initialization failed\n"));
     }
+
+#ifdef WAREHOUSE_DIAGNOSTICS
+    warehousediag_start();
+#endif
+
 /*
     pMyObject->hProcStatus    = (ANSC_HANDLE)CosaProcStatusCreate();
    pMyObject->hDeviceInfo    = (ANSC_HANDLE)CosaDeviceInfoCreate();

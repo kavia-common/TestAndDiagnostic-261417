@@ -135,6 +135,18 @@ AC_ARG_ENABLE([resourceoptimization],
              [echo "resourceoptimization is disabled"])
 AM_CONDITIONAL(FEATURE_RESOURCE_OPTIMIZATION, test "x$RESOURCE_OPTIMIZATION_ENABLED" = xtrue)
 
+AC_ARG_ENABLE([warehousediagnostics],
+             AS_HELP_STRING([--enable-warehousediagnostics],[enable warehouse diagnostics (default is no)]),
+             [
+              case "${enableval}" in
+               yes) WAREHOUSE_DIAGNOSTICS_ENABLED=true;;
+               no)  WAREHOUSE_DIAGNOSTICS_ENABLED=false;;
+               *) AC_MSG_ERROR([bad value ${enableval} for --enable-warehousediagnostics]);;
+              esac
+             ],
+             [echo "warehousediagnostics is disabled"])
+AM_CONDITIONAL(FEATURE_WAREHOUSE_DIAGNOSTICS, test "x$WAREHOUSE_DIAGNOSTICS_ENABLED" = xtrue)
+
 AC_CONFIG_FILES(
   source/LatencyMeasurement/ServiceMonitor/Makefile
 	source/TandDSsp/Makefile
