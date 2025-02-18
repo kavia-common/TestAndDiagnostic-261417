@@ -1573,11 +1573,10 @@ self_heal_sedaemon()
 {
     accessmgr=`pidof accessManager`
     if [ "$kdftype" == "RSA" ]; then
-        ssadeamon=`pidof se05xd`
+          ssadeamon=`pidof se05xd`
     elif [ "$kdftype" == "ECC" ]; then
-        ssadeamon=`pidof rdkssaecckdf`
+          ssadeamon=`pidof rdkssaecckdf`
     fi
-
     if [[ -z "$ssadeamon" ]] || [[ -z "$accessmgr" ]]; then
           echo_t "[RDKB_AGG_SELFHEAL] : Restarting accessmanager and se05xd"
           t2CountNotify "SYS_SH_SERestart"
@@ -1681,7 +1680,7 @@ do
     then
        self_heal_process
     fi
-    if [ -f /tmp/started_se05xd ]; then
+    if [ -f /tmp/started_ssad ]; then
          self_heal_sedaemon
     fi
     STOP_TIME_SEC=$(cut -d. -f1 /proc/uptime)
