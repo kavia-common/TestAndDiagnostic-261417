@@ -104,7 +104,7 @@ diag_pingtest_stat_t diag_pingtest_stat;
 
 static diag_err_t diag_init_blocksize (void);
 
-#if defined (_HUB4_PRODUCT_REQ_) || defined (FEATURE_SUPPORT_MAPT_NAT46)
+#if defined (FEATURE_MAPT) || defined (FEATURE_SUPPORT_MAPT_NAT46)
 #if defined (NAT46_KERNEL_SUPPORT) || defined (FEATURE_SUPPORT_MAPT_NAT46)
 
 #define SE_IP_ADDR      "127.0.0.1"
@@ -526,7 +526,7 @@ static void *diag_task(void *arg)
         fprintf(stderr, "%s: Changing ifname to %s !!!!\n", __FUNCTION__, buf);
     }
 
-#if defined (_HUB4_PRODUCT_REQ_) || defined (FEATURE_SUPPORT_MAPT_NAT46)
+#if defined (FEATURE_MAPT) || defined (FEATURE_SUPPORT_MAPT_NAT46)
 #if defined (NAT46_KERNEL_SUPPORT) || defined (FEATURE_SUPPORT_MAPT_NAT46)
 
     if(is_MAPT() == TRUE && is_IPv6(cfg.host) == FALSE)
@@ -820,7 +820,7 @@ diag_pingtest_device_details_t* diag_pingtest_getdevicedetails(void)
     return ( &diag_pingtest_stat.device_details);
 }
 
-#if defined (_HUB4_PRODUCT_REQ_) || defined (FEATURE_SUPPORT_MAPT_NAT46)
+#if defined (FEATURE_MAPT) || defined (FEATURE_SUPPORT_MAPT_NAT46)
 #if defined (NAT46_KERNEL_SUPPORT) || defined (FEATURE_SUPPORT_MAPT_NAT46)
 
 static bool is_MAPT()
