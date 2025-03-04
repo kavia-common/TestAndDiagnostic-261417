@@ -1232,6 +1232,40 @@ case $SELFHEAL_TYPE in
     "TCCBR")
     ;;
     "SYSTEMD")
+        XDNS_ENABLED=$(syscfg get X_RDKCENTRAL-COM_XDNS)
+
+        if [ $XDNS_ENABLED -eq 1 ] && [ $(grep dnsoverride /etc/resolv.conf | wc -l) -eq 0 ]; then
+            RESTART_COUNT_FILE="/tmp/xdns_selfheal_restart_count"
+            RESTART_COUNT=0
+            # Initialize the restart count file if it doesn't exist
+            if [ ! -f $RESTART_COUNT_FILE ]; then
+                echo 0 > $RESTART_COUNT_FILE
+            else
+                RESTART_COUNT=$(cat $RESTART_COUNT_FILE)
+                if [ $RESTART_COUNT -eq 3 ]; then
+                    xdnsRetryCountLastUpdated=$(date +%s -r $RESTART_COUNT_FILE)
+                    currentTime=$(date +%s)
+                    timeDiff=$((currentTime-xdnsRetryCountLastUpdated))
+                    MAX_TIME_DIFF=86400 # 24 hours
+                    if [ "$timeDiff" -gt "$MAX_TIME_DIFF" ]; then
+                        echo_t "XDNS restart retry count reset"
+                        echo 0 > $RESTART_COUNT_FILE
+                    fi
+                fi
+            fi
+
+            RESTART_COUNT=$(cat $RESTART_COUNT_FILE)
+            if [ $RESTART_COUNT -lt 3 ]; then
+                echo_t "Missing dnsoverride entries in resolv.conf with XDNS feature enabled. Restarting XDNS"
+                t2CountNotify "SYS_SH_XDNS_dnsoverride_miss_restart"
+                systemctl restart CcspXdnsSsp
+                RESTART_COUNT=$((RESTART_COUNT + 1))
+                echo $RESTART_COUNT > $RESTART_COUNT_FILE
+            else
+                echo_t "dnsoverride entries didn't populate even after three retries of XDNS restarts"
+                t2CountNotify "SYS_SH_XDNS_dnsoverride_populate_fail"
+            fi
+        fi
     ;;
 esac
 
@@ -1542,9 +1576,43 @@ case $SELFHEAL_TYPE in
 
         # Checking XdnsSsp PID
         XDNS_PID=$(busybox pidof CcspXdnsSsp)
+
+        XDNS_ENABLED=$(syscfg get X_RDKCENTRAL-COM_XDNS)
+
         if [ "$XDNS_PID" = "" ]; then
             echo_t "RDKB_PROCESS_CRASHED : CcspXdnsSsp_process is not running, need restart"
             resetNeeded xdns CcspXdnsSsp
+        elif [ $XDNS_ENABLED -eq 1 ] && [ $(grep dnsoverride /etc/resolv.conf | wc -l) -eq 0 ]; then
+            RESTART_COUNT_FILE="/tmp/xdns_selfheal_restart_count"
+            RESTART_COUNT=0
+            # Initialize the restart count file if it doesn't exist
+            if [ ! -f $RESTART_COUNT_FILE ]; then
+                echo 0 > $RESTART_COUNT_FILE
+            else
+                RESTART_COUNT=$(cat $RESTART_COUNT_FILE)
+                if [ $RESTART_COUNT -eq 3 ]; then
+                    xdnsRetryCountLastUpdated=$(date +%s -r $RESTART_COUNT_FILE)
+                    currentTime=$(date +%s)
+                    timeDiff=$((currentTime-xdnsRetryCountLastUpdated))
+                    MAX_TIME_DIFF=86400 # 24 hours
+                    if [ "$timeDiff" -gt "$MAX_TIME_DIFF" ]; then
+                        echo_t "XDNS restart retry count reset"
+                        echo 0 > $RESTART_COUNT_FILE
+                    fi
+                fi
+            fi
+
+            RESTART_COUNT=$(cat $RESTART_COUNT_FILE)
+            if [ $RESTART_COUNT -lt 3 ]; then
+                echo_t "Missing dnsoverride entries in resolv.conf with XDNS feature enabled. Restarting XDNS"
+                t2CountNotify "SYS_SH_XDNS_dnsoverride_miss_restart"
+                systemctl restart CcspXdnsSsp
+                RESTART_COUNT=$((RESTART_COUNT + 1))
+                echo $RESTART_COUNT > $RESTART_COUNT_FILE
+            else
+                echo_t "dnsoverride entries didn't populate even after three retries of XDNS restarts"
+                t2CountNotify "SYS_SH_XDNS_dnsoverride_populate_fail"
+            fi
 
         fi
 
