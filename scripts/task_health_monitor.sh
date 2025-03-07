@@ -3593,9 +3593,13 @@ fi
                 esac
                 echo_t "[RDKB_SELFHEAL] : Zombie instance of dnsmasq is present, restarting dnsmasq"
                 t2CountNotify "SYS_ERROR_Zombie_dnsmasq"
-                kill -9 "$(busybox pidof dnsmasq)"
+                kill -9 $(busybox pidof dnsmasq)
                 systemctl stop dnsmasq
                 systemctl start dnsmasq
+                if [ "$MODEL_NUM" = "SR213" ] || [ "$MODEL_NUM" = "SR203" ]; then
+                        echo_t "[RDKB_SELFHEAL] : restarting dnsmasq"
+                        sysevent set dhcp_server-restart
+                fi
                 case $SELFHEAL_TYPE in
                     "BASE")
                     ;;
@@ -3733,7 +3737,7 @@ if [ "$thisWAN_TYPE" != "EPON" ]; then
                             fi
                             echo_t "[RDKB_SELFHEAL] : Zombie instance of dnsmasq is present, restarting dnsmasq"
                             t2CountNotify "SYS_ERROR_Zombie_dnsmasq"
-                            kill -9 "$(busybox pidof dnsmasq)"
+                            kill -9 $(busybox pidof dnsmasq)
                             sysevent set dhcp_server-restart
                             if [ "$SELFHEAL_TYPE" = "SYSTEMD" ] ; then
                                 echo_t "[RDKB_SELFHEAL] : Zombie instance of dnsmasq is present, restarting CcspXdns"
