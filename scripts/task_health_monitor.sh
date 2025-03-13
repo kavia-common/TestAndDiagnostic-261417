@@ -1234,7 +1234,7 @@ case $SELFHEAL_TYPE in
     "SYSTEMD")
         XDNS_ENABLED=$(syscfg get X_RDKCENTRAL-COM_XDNS)
 
-        if [ $XDNS_ENABLED -eq 1 ] && [ $(grep dnsoverride /etc/resolv.conf | wc -l) -eq 0 ]; then
+        if [ "x$XDNS_ENABLED" = "x1" ] && [ $(grep dnsoverride /etc/resolv.conf | wc -l) -eq 0 ]; then
             RESTART_COUNT_FILE="/tmp/xdns_selfheal_restart_count"
             RESTART_COUNT=0
             # Initialize the restart count file if it doesn't exist
@@ -1582,7 +1582,7 @@ case $SELFHEAL_TYPE in
         if [ "$XDNS_PID" = "" ]; then
             echo_t "RDKB_PROCESS_CRASHED : CcspXdnsSsp_process is not running, need restart"
             resetNeeded xdns CcspXdnsSsp
-        elif [ $XDNS_ENABLED -eq 1 ] && [ $(grep dnsoverride /etc/resolv.conf | wc -l) -eq 0 ]; then
+        elif [ "x$XDNS_ENABLED" = "x1" ] && [ $(grep dnsoverride /etc/resolv.conf | wc -l) -eq 0 ]; then
             RESTART_COUNT_FILE="/tmp/xdns_selfheal_restart_count"
             RESTART_COUNT=0
             # Initialize the restart count file if it doesn't exist
