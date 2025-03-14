@@ -1022,7 +1022,7 @@
                     </objects>
                 </object>
             </objects>
-        </object>
+        </object> 
         <object>
             <name>SelfHeal</name>
             <objectType>object</objectType>
@@ -1506,6 +1506,56 @@
                     <syntax>string</syntax>
                 </parameter>
             </parameters>
+        </object>
+        <object>
+            <name>X_RDK_Test</name>
+            <objectType>object</objectType>
+            <objects>
+                <object>
+                    <name>DHCPClientv4Test</name>
+                    <objectType>object</objectType>
+                    <functions>
+                        <func_GetParamBoolValue>DHCPClientv4Test_GetParamBoolValue</func_GetParamBoolValue>
+                        <func_SetParamBoolValue>DHCPClientv4Test_SetParamBoolValue</func_SetParamBoolValue>
+                        <func_GetParamStringValue>DHCPClientv4Test_GetParamStringValue</func_GetParamStringValue>
+                    </functions>
+                    <parameters>
+                        <parameter>
+                            <name>Run</name>
+                            <type>boolean</type>
+                            <syntax>bool</syntax>
+                            <writable>true</writable>
+                        </parameter>
+                        <parameter>
+                            <name>Result</name>
+                            <type>string(120)</type>
+                            <syntax>string</syntax>
+		                </parameter>
+                    </parameters>
+	            </object>
+                <object>
+                    <name>DHCPClientv6Test</name>
+                    <objectType>object</objectType>
+                    <functions>
+                        <func_GetParamBoolValue>DHCPClientv6Test_GetParamBoolValue</func_GetParamBoolValue>
+                        <func_SetParamBoolValue>DHCPClientv6Test_SetParamBoolValue</func_SetParamBoolValue>
+                        <func_GetParamStringValue>DHCPClientv6Test_GetParamStringValue</func_GetParamStringValue>
+                    </functions>
+                    <parameters>
+                        <parameter>
+                            <name>Run</name>
+                            <type>boolean</type>
+                            <syntax>bool</syntax>
+                            <writable>true</writable>
+                        </parameter>
+                        <parameter>
+                            <name>Result</name>
+                            <type>string(160)</type>
+                            <syntax>string</syntax>
+		                </parameter>
+                    </parameters>
+	            </object>
+            </objects>
         </object>
     </objects>
 </dataModelInfo>
