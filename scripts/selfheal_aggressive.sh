@@ -1572,8 +1572,13 @@ self_heal_wan(){
 self_heal_sedaemon()
 {
     accessmgr=`pidof accessManager`
-    se05xd=`pidof se05xd`
-    if [[ -z "$se05xd" ]] || [[ -z "$accessmgr" ]]; then
+    if [ "$kdftype" == "RSA" ]; then
+        ssadeamon=`pidof se05xd`
+    elif [ "$kdftype" == "ECC" ]; then
+        ssadeamon=`pidof rdkssaecckdf`
+    fi
+
+    if [[ -z "$ssadeamon" ]] || [[ -z "$accessmgr" ]]; then
           echo_t "[RDKB_AGG_SELFHEAL] : Restarting accessmanager and se05xd"
           t2CountNotify "SYS_SH_SERestart"
           systemctl stop startse05xd.service

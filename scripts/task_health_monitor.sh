@@ -385,7 +385,7 @@ self_heal_dual_cron()
 
 self_heal_sedaemon()
 {
-    if [ -f /tmp/started_se05xd ] && [ "$BOX_TYPE" = "SR213" ]; then
+    if [ -f /tmp/started_ssad ] && [ "$kdftype" == "RSA" ]; then
          accessmgr=`pidof accessManager`
          se05xd=`pidof se05xd`
          if [[ -z "$se05xd" ]] || [[ -z "$accessmgr" ]]; then
