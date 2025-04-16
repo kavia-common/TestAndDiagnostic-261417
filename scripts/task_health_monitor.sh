@@ -4851,6 +4851,30 @@ hcm_handle_recovery() {
     fi
 }
 
+self_heal_ethwan_mode_recover()
+{
+
+    if [ "$MODEL_NUM" == "CGM601TCOM" ] ||  [ "$MODEL_NUM" == "SG417DBCT" ];then
+
+        echo_t "RDKB_SELFHEAL : Checking for XB10 in EthWan mode "
+        CurrWanMode=$(dmcli eRT getv Device.X_RDKCENTRAL-COM_EthernetWAN.CurrentOperationalMode | grep "value" | cut -f3 -d":" | cut -f2 -d" ")
+        SelWanMode=$(dmcli eRT getv Device.X_RDKCENTRAL-COM_EthernetWAN.SelectedOperationalMode | grep "value" | cut -f3 -d":" | cut -f2 -d" ")
+
+        XB10_EWAN_ENABLE="/nvram/.xb10_enable_ethwan_mode"
+
+	if ([ "$CurrWanMode" = "Ethernet" ] || [ "$SelWanMode" = "Ethernet" ])  && [ ! -f $XB10_EWAN_ENABLE ];then
+
+            echo_t "RDKB_SELFHEAL : XB10 in EthWan mode and no override file detected, to recover switching to Docsis mode .."
+
+            rm -f /nvram/ethwan_interface
+            rm -f /nvram/ETHWAN_ENABLE
+            syscfg set selected_wan_mode 2
+            syscfg commit
+	    dmcli eRT setv Device.X_RDKCENTRAL-COM_EthernetWAN.SelectedOperationalMode string DOCSIS
+        fi
+    fi
+}
+
 if [ "$MODEL_NUM" = "CGM4331COM" ] || [ "$MODEL_NUM" = "CGM4140COM" ] || [ "$MODEL_NUM" = "CGM4981COM" ] || [ "$MODEL_NUM" = "TG4482A" ] || [ "$MODEL_NUM" = "TG3482G" ]; then
     mesh_optimization_mode=$(deviceinfo.sh -optimization)
     mesh_enable=$(syscfg get mesh_enable)
@@ -5021,6 +5045,7 @@ self_heal_dual_cron
 self_heal_meshAgent
 self_heal_meshAgent_hung
 self_heal_sedaemon
+self_heal_ethwan_mode_recover
 if [ "$T2_ENABLE" = "true" ]; then
     self_heal_t2
 fi
