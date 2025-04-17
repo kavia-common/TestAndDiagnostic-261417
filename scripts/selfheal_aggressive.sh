@@ -288,11 +288,15 @@ self_heal_interfaces()
                                     sleep 60
                                 else
                                     if [ "$check_if_brlan0_created" = "" ] ; then
+                                        echo_t "[RDKB_AGG_SELFHEAL] : Bring up brlan0 bridge"
+                                        ip link set brlan0 up
                                         /etc/utopia/registration.d/02_multinet restart
                                     fi
                                     fi
                                else
                                  if [ "$check_if_brlan0_created" = "" ]; then
+                                    echo_t "[RDKB_AGG_SELFHEAL] : Bring up brlan0 bridge"
+                                    ip link set brlan0 up
                                     /etc/utopia/registration.d/02_multinet restart
                                  fi
                               fi
