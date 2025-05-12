@@ -69,10 +69,22 @@ parse_buddyinfo()
      then
         syscfg set CpuMemFrag_Host_Dma $data
         echo_t "PROC_BUDDYINFO_HOST:CPU_MEM_FRAG-DMA,$data" >> $LOG_FILE
+        OutputData=`MemFrag_Calc $data`
+        OverallFragPercentage=`echo $OutputData | cut -d' ' -f1`
+	FragPercentage=`echo $OutputData | cut -d' ' -f2`
+	syscfg set CpuMemFrag_Host_Percentage $FragPercentage
+	echo_t "PROC_BUDDYINFO_HOST:CPU_MEM_FRAG_PERCENTAGE-DMA,$FragPercentage" >> $LOG_FILE
+	echo_t "PROC_BUDDYINFO_HOST:CPU_MEM_FRAG_OVERALL_PERCENTAGE-DMA,$OverallFragPercentage" >> $LOG_FILE
      elif [ "$2" = "peer" ]
      then
         syscfg set CpuMemFrag_Peer_Dma $data
         echo_t "PROC_BUDDYINFO_PEER:CPU_MEM_FRAG-DMA,$data" >> $LOG_FILE
+        OutputData=`MemFrag_Calc $data`
+        OverallFragPercentage=`echo $OutputData | cut -d' ' -f1`
+	FragPercentage=`echo $OutputData | cut -d' ' -f2`
+	syscfg set CpuMemFrag_Peer_Percentage $FragPercentage
+	echo_t "PROC_BUDDYINFO_PEER:CPU_MEM_FRAG_PERCENTAGE-DMA,$FragPercentage" >> $LOG_FILE
+	echo_t "PROC_BUDDYINFO_PEER:CPU_MEM_FRAG_OVERALL_PERCENTAGE-DMA,$OverallFragPercentage" >> $LOG_FILE
      fi
   elif [ "`echo $1 | grep DMA32`" != "" ]
   then

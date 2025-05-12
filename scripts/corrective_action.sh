@@ -527,7 +527,8 @@ rebootNeeded()
                     setRebootreason $3 $4
                 ;;
                 "TCCBR")
-                    # TBD: do same as for BASE,SYSTEMD?
+                    echo_t "Setting Last reboot reason as $3"
+                    setRebootreason $3 $4
                 ;;
             esac
 
