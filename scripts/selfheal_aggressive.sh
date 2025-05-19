@@ -631,6 +631,23 @@ self_heal_interfaces()
        fi #[ "$SYSCFG_SEL_WANMODE" != "$WAN_AUTO_SEL_MODE" ] || [ $BOOTUP_TIME_SEC -gt 900 ]
     fi #"$ETHWAN_ENABLED" = "true"
 
+    # Recovery in case erouter0 doesn't have LinkLocal Address (XER10). 
+    # Force the physical wan interface to re-generate its IPv6 link-local address.
+    if [ "$MODEL_NUM" == "SCER11BEL" ]; then
+        LL_ADDR=$(ip -6 addr show dev "$WAN_INTERFACE" | awk '/inet6 fe80::/ { print $2 }' | cut -d/ -f1)
+        if [ -z "$LL_ADDR" ]; then
+            echo_t "[RDKB_AGG_SELFHEAL] :No link-local address assigned on $WAN_INTERFACE. Restarting wan physical interface port to recover"
+            ETHWAN_IF=$(ls /sys/class/net/$WAN_INTERFACE/brif | grep "$ETHWAN_INTF_PREFIX1")
+            if [ "$ETHWAN_IF" != "" ]; then
+                ip link set $ETHWAN_IF down
+                sleep 2
+                ip link set $ETHWAN_IF up
+            fi
+        else
+            echo_t "[RDKB_AGG_SELFHEAL] :Link-local address is present on $WAN_INTERFACE. No action needed."
+        fi
+    fi
+
 }
 
 self_heal_dibbler_server()
