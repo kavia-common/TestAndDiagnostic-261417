@@ -292,7 +292,7 @@ self_heal_meshAgent_hung() {
     if [ -n "$process_info" ]; then
        kill $cmd_pid
        echo_t "[RDKB_SELFHEAL] :meshAgent is hung, defer restart"
-       # systemctl restart meshAgent
+       systemctl restart meshAgent
     fi
 }
 
