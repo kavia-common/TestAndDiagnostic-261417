@@ -357,7 +357,7 @@ self_heal_t2() {
     if [ "$restartNeeded" -eq 1 ]; then
         echo_t "[RDKB_SELFHEAL] : Restarting telemetry2_0" 
         echo_t "[RDKB_SELFHEAL] : Restarting telemetry2_0. Lookup in selfheal for restart reason !!!" >> /rdklogs/logs/telemetry2_0.txt.0
-        kill -11 `pidof telemetry2_0`
+        kill -9 `pidof telemetry2_0`
         if [ -f /lib/rdk/dcm.service ]; then 
             /lib/rdk/dcm.service
         fi
