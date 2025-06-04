@@ -345,14 +345,15 @@ self_heal_t2() {
     fi
 
     # Check for rbus communication failure
-    ERROR_STRING="Received error 7 from RBUS Daemon for the object Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.Telemetry.ConfigURL"
-    if [ -f /rdklogs/logs/telemetry2_0.txt.0 ]; then
-        if [ `grep -c "$ERROR_STRING" /rdklogs/logs/telemetry2_0.txt.0` -gt 0 ]; then
+    ERROR_STRING="rbus_set Failed for \[Telemetry.ReportProfiles.EventMarker\]"
+    telemetry2_0_client "TEST_RT_CONNECTION" "1" > /tmp/t2_test_broker_health 2>&1
+    if [ -f /tmp/t2_test_broker_health ]; then
+        if [ `grep -c "$ERROR_STRING" /tmp/t2_test_broker_health` -gt 0 ]; then
             echo_t "[RDKB_SELFHEAL] : telemetry2_0 is hung at rbus queries. Set restart flag for telemetry2_0."
             restartNeeded=1
         fi
+        rm -f /tmp/t2_test_broker_health
     fi
-
 
     if [ "$restartNeeded" -eq 1 ]; then
         echo_t "[RDKB_SELFHEAL] : Restarting telemetry2_0" 
